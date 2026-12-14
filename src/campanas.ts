@@ -12,6 +12,24 @@ export interface Campana {
 // Temporal: este almacén se vacía al detener el servidor.
 export const campanas = new Map<string, Campana>();
 
+export function validarCambiosCampana(datos: unknown): Partial<Pick<Campana, "metaTotal" | "inicioUtc" | "finUtc">> {
+  if (typeof datos !== "object" || datos === null || Array.isArray(datos)) throw new Error("El cuerpo debe ser un objeto JSON.");
+  const entrada = datos as Record<string, unknown>;
+  const cambios: Partial<Pick<Campana, "metaTotal" | "inicioUtc" | "finUtc">> = {};
+  if ("metaTotal" in entrada) {
+    if (typeof entrada.metaTotal !== "number" || !Number.isSafeInteger(entrada.metaTotal) || entrada.metaTotal < 1) throw new Error("metaTotal debe ser un entero mayor o igual a 1.");
+    cambios.metaTotal = entrada.metaTotal;
+  }
+  for (const campo of ["inicioUtc", "finUtc"] as const) {
+    if (!(campo in entrada)) continue;
+    const valor = entrada[campo];
+    if (typeof valor !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(valor) || !Number.isFinite(Date.parse(valor))) throw new Error(`${campo} debe ser una fecha UTC válida.`);
+    cambios[campo] = new Date(valor).toISOString();
+  }
+  if (Object.keys(cambios).length === 0) throw new Error("Indica metaTotal, inicioUtc o finUtc.");
+  return cambios;
+}
+
 export function validarCampana(datos: unknown): Campana {
   if (typeof datos !== "object" || datos === null || Array.isArray(datos)) {
     throw new Error("El cuerpo debe ser un objeto JSON.");

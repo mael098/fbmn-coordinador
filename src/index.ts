@@ -3,7 +3,7 @@ import { config } from "dotenv";
 import { existsSync } from "node:fs";
 const archivosEntorno = [".env", "../FBMN/.env", "../.env"];
 config({ path: archivosEntorno.find((archivo) => existsSync(archivo)) ?? ".env" });
-import { validarCampana } from "./campanas.js";
+import { validarCampana, validarCambiosCampana } from "./campanas.js";
 import { crearAlmacen } from "./almacen.js";
 
 const puerto = Number(process.env.PORT ?? 3000);
@@ -45,6 +45,17 @@ const servidor = createServer(async (peticion, respuesta) => {
   if (peticion.method === "GET" && ruta.startsWith("/campanas/")) {
     const campana = await almacen.obtener(ruta.slice("/campanas/".length));
     responder(respuesta, campana ? 200 : 404, campana ?? { error: "Campaña no encontrada." });
+    return;
+  }
+
+  if (peticion.method === "PATCH" && ruta.startsWith("/campanas/")) {
+    try {
+      const cambios = validarCambiosCampana(await leerJson(peticion));
+      responder(respuesta, 200, await almacen.actualizar(ruta.slice("/campanas/".length), cambios));
+    } catch (error) {
+      const mensaje = error instanceof Error ? error.message : "Petición inválida.";
+      responder(respuesta, mensaje === "Campaña no encontrada." ? 404 : 400, { error: mensaje });
+    }
     return;
   }
 

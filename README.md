@@ -20,5 +20,6 @@ Selecciona este repositorio como aplicación y usa `Dockerfile` como método de 
 - `POST /campanas` registra una campaña.
 - `GET /campanas` lista las campañas.
 - `GET /campanas/:id` consulta una campaña.
+- `PATCH /campanas/:id` modifica `metaTotal`, `inicioUtc` o `finUtc` mientras trabaja.
 
 La memoria se usa solamente durante la ejecución para tipos y validación. Redis conserva los registros después de reiniciar el proceso.

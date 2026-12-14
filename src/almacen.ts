@@ -27,6 +27,14 @@ export async function crearAlmacen() {
       const valor = await cliente.get(prefijo + id);
       return valor === null ? null : JSON.parse(valor) as Campana;
     },
+    async actualizar(id: string, cambios: Partial<Pick<Campana, "metaTotal" | "inicioUtc" | "finUtc">>): Promise<Campana> {
+      const actual = await this.obtener(id);
+      if (!actual) throw new Error("Campaña no encontrada.");
+      const nueva = { ...actual, ...cambios };
+      if (Date.parse(nueva.finUtc) <= Date.parse(nueva.inicioUtc)) throw new Error("finUtc debe ser posterior a inicioUtc.");
+      await cliente.set(prefijo + id, JSON.stringify(nueva));
+      return nueva;
+    },
     async guardar(campana: Campana): Promise<"creada" | "igual" | "conflicto"> {
       const clave = prefijo + campana.id;
       const anterior = await cliente.get(clave);
