@@ -60,6 +60,19 @@ const servidor = createServer(async (peticion, respuesta) => {
     return;
   }
 
+  if (peticion.method === "POST" && ruta === "/cuotas") {
+    try {
+      const entrada = await leerJson(peticion) as Record<string, unknown>;
+      const liga = typeof entrada.liga === "string" ? entrada.liga : "";
+      const actor = typeof entrada.actor === "string" ? entrada.actor : "";
+      const locacionId = typeof entrada.locacionId === "string" ? entrada.locacionId : "";
+      const capacidad = typeof entrada.capacidad === "number" ? entrada.capacidad : 0;
+      const cuota = await almacen.solicitarCuotaPorLiga(liga, actor, locacionId, capacidad);
+      responder(respuesta, 200, cuota ?? { espera: true, mensaje: "No hay campaña activa o cuota liberada." });
+    } catch (error) { responder(respuesta, 400, { error: error instanceof Error ? error.message : "Petición inválida." }); }
+    return;
+  }
+
   const rutaResultado = ruta.match(/^\/asignaciones\/([^/]+)\/resultado$/);
   if (peticion.method === "POST" && rutaResultado) {
     try {

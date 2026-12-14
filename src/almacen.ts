@@ -66,6 +66,14 @@ export async function crearAlmacen() {
       const entregada = Number(resultado);
       return entregada < 1 ? null : { asignacionId, campanaId, locacionId: locacionId.trim(), cantidad: entregada, creadaUtc: new Date(ahora).toISOString() };
     },
+    async solicitarCuotaPorLiga(liga: string, actor: string, locacionId: string, capacidad: number): Promise<Cuota | null> {
+      const ahora = Date.now();
+      const activa = (await this.listar()).find((campana) =>
+        campana.liga.trim().toLowerCase() === liga.trim().toLowerCase() &&
+        campana.actor.trim().toLowerCase() === actor.trim().toLowerCase() &&
+        ahora >= Date.parse(campana.inicioUtc) && ahora < Date.parse(campana.finUtc));
+      return activa ? this.solicitarCuota(activa.id, locacionId, capacidad) : null;
+    },
     async reportarResultado(asignacionId: string, completadas: number, fallidas: number) {
       if (!Number.isSafeInteger(completadas) || !Number.isSafeInteger(fallidas) || completadas < 0 || fallidas < 0)
         throw new Error("El resultado debe usar cantidades enteras no negativas.");
