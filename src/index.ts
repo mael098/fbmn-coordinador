@@ -48,6 +48,29 @@ const servidor = createServer(async (peticion, respuesta) => {
     return;
   }
 
+  const rutaCuota = ruta.match(/^\/campanas\/([^/]+)\/cuotas$/);
+  if (peticion.method === "POST" && rutaCuota) {
+    try {
+      const entrada = await leerJson(peticion) as Record<string, unknown>;
+      const locacionId = typeof entrada.locacionId === "string" ? entrada.locacionId : "";
+      const capacidad = typeof entrada.capacidad === "number" ? entrada.capacidad : 0;
+      const cuota = await almacen.solicitarCuota(rutaCuota[1], locacionId, capacidad);
+      responder(respuesta, 200, cuota ?? { espera: true, mensaje: "Aún no hay cuota liberada." });
+    } catch (error) { responder(respuesta, 400, { error: error instanceof Error ? error.message : "Petición inválida." }); }
+    return;
+  }
+
+  const rutaResultado = ruta.match(/^\/asignaciones\/([^/]+)\/resultado$/);
+  if (peticion.method === "POST" && rutaResultado) {
+    try {
+      const entrada = await leerJson(peticion) as Record<string, unknown>;
+      const completadas = typeof entrada.completadas === "number" ? entrada.completadas : -1;
+      const fallidas = typeof entrada.fallidas === "number" ? entrada.fallidas : -1;
+      responder(respuesta, 200, await almacen.reportarResultado(rutaResultado[1], completadas, fallidas));
+    } catch (error) { responder(respuesta, 400, { error: error instanceof Error ? error.message : "Petición inválida." }); }
+    return;
+  }
+
   if (peticion.method === "POST" && ruta === "/campanas") {
     if (peticion.headers["content-type"]?.split(";")[0].trim().toLowerCase() !== "application/json") {
       responder(respuesta, 415, { error: "Usa Content-Type: application/json." });
