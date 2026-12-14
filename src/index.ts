@@ -7,7 +7,8 @@ import { validarCampana } from "./campanas.js";
 import { crearAlmacen } from "./almacen.js";
 
 const puerto = Number(process.env.PORT ?? 3000);
-const host = process.env.HOST ?? "127.0.0.1";
+// En producción el contenedor debe aceptar conexiones desde fuera.
+const host = process.env.HOST ?? "0.0.0.0";
 
 function responder(respuesta: ServerResponse, estado: number, datos: unknown): void {
   respuesta.writeHead(estado, { "Content-Type": "application/json; charset=utf-8" });

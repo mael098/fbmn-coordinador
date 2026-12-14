@@ -10,6 +10,10 @@ Primer servicio del coordinador. Guarda las campañas en Redis y expone una API 
 
 Para permitir conexiones de la red local, configura `HOST=0.0.0.0` y abre el puerto elegido en el firewall del servidor. Durante las pruebas locales usa `127.0.0.1`.
 
+## Coolify
+
+Selecciona este repositorio como aplicación y usa `Dockerfile` como método de construcción. El Dockerfile ya escucha en el puerto `3000`; configura ese puerto en Coolify y agrega `REDIS_URL` como variable de entorno. No subas las credenciales de Redis al repositorio.
+
 ## Rutas actuales
 
 - `GET /` comprueba que el servicio responde.
